@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URLGuard – Signup</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #0b1220, #020617 70%);
+      font-family: system-ui, Arial, sans-serif;
+      color: #e5e7eb;
+    }
+
+    .card {
+      width: 380px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #1f2933;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #a855f7, #22c55e);
+      color: #020617;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .link a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Create your URLGuard account</h2>
+    <div class="subtitle">Join to start protecting yourself</div>
+
+    <input type="text" placeholder="Full Name" />
+    <input type="email" placeholder="Email" />
+    <input type="password" placeholder="Password" />
+
+    <button class="btn" onclick="goLogin()">Create Account</button>
+
+    <div class="link">
+      Already have an account? <a href="login.html">Login</a>
+    </div>
+  </div>
+
+  <script>
+  async function goLogin() {
+    const name = document.querySelector('input[placeholder="Full Name"]').value.trim();
+    const email = document.querySelector('input[placeholder="Email"]').value.trim();
+    const password = document.querySelector('input[placeholder="Password"]').value.trim();
+
+    if (!name || !email || !password) {
+      alert("Fill all fields");
+      return;
+    }
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.detail || "Signup failed");
+        return;
+      }
+
+      alert("Account created successfully!");
+      window.location.href = "login.html";
+    } catch (err) {
+      alert("Backend not reachable. Is FastAPI running?");
+    }
+  }
+</script>
+</body>
+</html>

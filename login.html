@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URLGuard – Login</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #0b1220, #020617 70%);
+      font-family: system-ui, Arial, sans-serif;
+      color: #e5e7eb;
+    }
+
+    .card {
+      width: 360px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #1f2933;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+    }
+
+    input::placeholder { color: #64748b; }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      color: #020617;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .link a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Welcome to URLGuard</h2>
+    <div class="subtitle">Login to continue</div>
+
+    <input type="email" id="email" placeholder="Email" />
+<input type="password" id="password" placeholder="Password" />
+
+    <button class="btn" onclick="loginUser()">Login</button>
+
+    <div class="link">
+      Don’t have an account? <a href="signup.html">Sign up</a>
+    </div>
+  </div>
+
+  <script>
+async function loginUser() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const res = await fetch("http://127.0.0.1:8000/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    // STORE USER ID
+    localStorage.setItem("user_id", data.user_id);
+    localStorage.setItem("user_name", data.name);
+
+    // Redirect
+    window.location.href = "dashboard.html";
+  } else {
+    alert(data.detail || "Login failed");
+  }
+}
+</script>
+</body>
+</html>

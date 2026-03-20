@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URLGuard – Detect URL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: system-ui, Arial, sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background:
+        linear-gradient(180deg, #020617, #020617),
+        radial-gradient(circle at top, rgba(59,130,246,0.18), transparent 60%);
+      padding: 24px 16px;
+      border-right: 2px solid rgba(59,130,246,0.35);
+      box-shadow: 6px 0 20px rgba(0,0,0,0.6);
+    }
+    .brand { font-size: 22px; font-weight: 800; margin-bottom: 24px; }
+    .nav a {
+      display: block; padding: 10px 12px; margin: 6px 0;
+      color: #cbd5f5; text-decoration: none; border-radius: 10px;
+    }
+    .nav a:hover, .nav a.active {
+      background: linear-gradient(90deg, rgba(59,130,246,.2), rgba(34,197,94,.2));
+      color: #fff; box-shadow: inset 0 0 0 1px rgba(59,130,246,.35);
+    }
+    .nav a.logout { color: #fca5a5; margin-top: 20px; }
+
+    /* Main */
+    .main { flex: 1; padding: 28px 36px; }
+    .header { font-size: 26px; font-weight: 800; margin-bottom: 16px; }
+
+    .detect-card {
+      max-width: 700px;
+      background: linear-gradient(180deg, rgba(2,6,23,.85), rgba(2,6,23,.95));
+      border: 1px solid #0f172a;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.45);
+    }
+
+    .detect-card p { color: #94a3b8; }
+
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #0f172a;
+      background: #020617;
+      color: #e5e7eb;
+      outline: none;
+    }
+    button {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      color: #020617;
+    }
+
+    /* Result box */
+    .result {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid #0f172a;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+    .result.show { 
+      opacity: 1; 
+      visibility: visible; 
+    }
+
+    .result.safe {
+      background: radial-gradient(circle at top left, rgba(34,197,94,.25), transparent 55%);
+      border-color: rgba(34,197,94,.6);
+    }
+    .result.phish {
+      background: radial-gradient(circle at top left, rgba(239,68,68,.25), transparent 55%);
+      border-color: rgba(239,68,68,.6);
+    }
+
+    .result h3 { margin: 0 0 6px; }
+    .muted { color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">🛡️ URLGuard</div>
+    <nav class="nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a class="active" href="detect.html">Detect URL</a>
+      <a href="history.html">History</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="reports.html">Reports</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="about.html">About</a>
+      <a href="profile.html">Profile</a>
+      <a class="logout" href="login.html">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">Detect Phishing URL</div>
+
+    <div class="detect-card">
+      <p>Paste a website link below to analyze whether it is safe or potentially a phishing website.</p>
+
+      <div class="row">
+        <input id="urlInput" type="text" placeholder="https://example.com" />
+        <button type="button" id="checkBtn">Check</button>
+      </div>
+
+      <div id="resultBox" class="result">
+        <h3 id="resultTitle"></h3>
+        <div class="muted" id="resultDetails"></div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const btn = document.getElementById("checkBtn");
+  const box = document.getElementById("resultBox");
+  const title = document.getElementById("resultTitle");
+  const details = document.getElementById("resultDetails");
+
+  btn.addEventListener("click", async (e) => {
+    e.preventDefault();
+
+    const url = document.getElementById("urlInput").value.trim();
+    if (!url) {
+      alert("Please enter a URL");
+      return;
+    }
+
+    const userId = localStorage.getItem("user_id");
+    if (!userId) {
+      alert("Session expired. Please login again.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    box.className = "result show";
+    title.innerText = "Checking...";
+    details.innerHTML = "Contacting detection engine...";
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/check-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: parseInt(userId),
+          url: url
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || "Request failed");
+      }
+
+      const isPhish = data.prediction === "PHISHING";
+
+      box.className = "result show " + (isPhish ? "phish" : "safe");
+      title.innerText = isPhish
+        ? "⚠️ Phishing Detected"
+        : "✅ Website is Legitimate";
+
+      // 🔥 Build reasons list
+      let reasonsHtml = "";
+
+      if (data.reasons && data.reasons.length > 0) {
+        reasonsHtml = "<ul style='margin-top:8px; padding-left:18px;'>" +
+          data.reasons.map(r => `<li>${r}</li>`).join("") +
+          "</ul>";
+      } else {
+        reasonsHtml = "<div style='margin-top:8px;'>No major risk indicators detected.</div>";
+      }
+
+      details.innerHTML = `
+        <b>Risk score:</b> ${data.risk_score}
+        <br/>
+        <b>Reasons:</b>
+        ${reasonsHtml}
+      `;
+
+    } catch (e) {
+      box.className = "result show phish";
+      title.innerText = "Error";
+      details.innerText = "Could not connect to detection service.";
+    }
+  });
+</script>
+</body>
+</html>

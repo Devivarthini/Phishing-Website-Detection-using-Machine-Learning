@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>URLGuard – Profile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  background: #020617;
+  color: #e5e7eb;
+  display: flex;
+  height: 100vh;
+}
+
+/* ---------------- SIDEBAR ---------------- */
+
+.sidebar {
+  width: 240px;
+  background:
+    linear-gradient(180deg,#020617,#020617),
+    radial-gradient(circle at top, rgba(59,130,246,.18), transparent 60%);
+  padding: 24px 16px;
+  border-right: 2px solid rgba(59,130,246,.35);
+  box-shadow: 6px 0 20px rgba(0,0,0,.6);
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+
+.nav a {
+  display: block;
+  padding: 10px 12px;
+  margin: 6px 0;
+  color: #cbd5f5;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.nav a:hover,
+.nav a.active {
+  background: linear-gradient(90deg, rgba(59,130,246,.2), rgba(34,197,94,.2));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(59,130,246,.35);
+}
+
+.nav a.logout {
+  color: #fca5a5;
+  margin-top: 20px;
+}
+
+/* ---------------- MAIN ---------------- */
+
+.main {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------------- PROFILE CARD ---------------- */
+
+.card {
+  width: 850px;
+  background: linear-gradient(180deg,#0f172a,#0b1220);
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 30px;
+}
+
+.edit-btn {
+  cursor: pointer;
+  font-size: 18px;
+  background: none;
+  border: none;
+  color: #60a5fa;
+}
+
+/* PROFILE LAYOUT */
+
+.profile-container {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 40px;
+}
+
+/* AVATAR */
+
+.avatar-section {
+  text-align: center;
+}
+
+.avatar {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #3b82f6;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+}
+
+.file-input {
+  display: none;
+  margin-top: 15px;
+}
+
+/* FIELDS */
+
+.field {
+  margin-bottom: 22px;
+}
+
+.label {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.value {
+  font-size: 15px;
+  margin-top: 6px;
+}
+
+.input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  background: #020617;
+  color: white;
+  display: none;
+}
+
+.save-btn {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(90deg,#3b82f6,#22c55e);
+  color: #020617;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">🛡️ URLGuard</div>
+  <nav class="nav">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="detect.html">Detect URL</a>
+    <a href="history.html">History</a>
+    <a href="analysis.html">Analysis</a>
+    <a href="reports.html">Reports</a>
+    <a href="notifications.html">Notifications</a>
+    <a href="about.html">About</a>
+    <a class="active" href="profile.html">Profile</a>
+    <a class="logout" href="login.html">Logout</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="card">
+
+    <div class="header">
+      My Profile
+      <button class="edit-btn" onclick="enableEdit()">✏️</button>
+    </div>
+
+    <div class="profile-container">
+
+      <!-- LEFT AVATAR -->
+      <div class="avatar-section">
+        <img id="avatar" class="avatar" src="" alt="Profile">
+        <input type="file" id="profile_image" class="file-input">
+      </div>
+
+      <!-- RIGHT DETAILS -->
+      <div>
+
+        <div class="field">
+          <div class="label">Name</div>
+          <div id="nameText" class="value"></div>
+          <input id="nameInput" class="input">
+        </div>
+
+        <div class="field">
+          <div class="label">Age</div>
+          <div id="ageText" class="value"></div>
+          <input id="ageInput" type="number" class="input">
+        </div>
+
+        <div class="field">
+          <div class="label">Phone</div>
+          <div id="phoneText" class="value"></div>
+          <input id="phoneInput" class="input">
+        </div>
+
+        <div class="field">
+          <div class="label">Email</div>
+          <div id="emailText" class="value"></div>
+          <input id="emailInput" type="email" class="input">
+        </div>
+
+        <div class="field">
+          <div class="label">Location</div>
+          <div id="locationText" class="value"></div>
+          <input id="locationInput" class="input">
+        </div>
+
+        <button class="save-btn" id="saveBtn" onclick="saveProfile()">
+          Save Changes
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+
+const userId = localStorage.getItem("user_id");
+if(!userId) window.location="login.html";
+
+async function loadProfile(){
+  const res = await fetch(`http://127.0.0.1:8000/profile/${userId}`);
+  const data = await res.json();
+
+  document.getElementById("nameText").innerText = data.name || "-";
+  document.getElementById("ageText").innerText = data.age || "-";
+  document.getElementById("phoneText").innerText = data.phone || "-";
+  document.getElementById("emailText").innerText = data.email || "-";
+  document.getElementById("locationText").innerText = data.location || "-";
+
+  document.getElementById("nameInput").value = data.name || "";
+  document.getElementById("ageInput").value = data.age || "";
+  document.getElementById("phoneInput").value = data.phone || "";
+  document.getElementById("emailInput").value = data.email || "";
+  document.getElementById("locationInput").value = data.location || "";
+
+  if(data.profile_image){
+    document.getElementById("avatar").src =
+      `http://127.0.0.1:8000/${data.profile_image}`;
+  } else {
+    document.getElementById("avatar").src =
+      "https://via.placeholder.com/170";
+  }
+}
+
+function enableEdit(){
+  document.querySelectorAll(".value").forEach(v => v.style.display="none");
+  document.querySelectorAll(".input").forEach(i => i.style.display="block");
+  document.getElementById("profile_image").style.display="block";
+  document.getElementById("saveBtn").style.display="inline-block";
+}
+
+async function saveProfile(){
+  const formData = new FormData();
+  formData.append("name", document.getElementById("nameInput").value);
+  formData.append("age", document.getElementById("ageInput").value);
+  formData.append("phone", document.getElementById("phoneInput").value);
+  formData.append("email", document.getElementById("emailInput").value);
+  formData.append("location", document.getElementById("locationInput").value);
+
+  const file = document.getElementById("profile_image").files[0];
+  if(file) formData.append("profile_image", file);
+
+  const res = await fetch(`http://127.0.0.1:8000/profile/${userId}`,{
+    method:"PUT",
+    body:formData
+  });
+
+  if(!res.ok){
+    alert("Failed to update profile");
+    return;
+  }
+
+  alert("Profile updated successfully");
+
+  document.querySelectorAll(".value").forEach(v => v.style.display="block");
+  document.querySelectorAll(".input").forEach(i => i.style.display="none");
+  document.getElementById("profile_image").style.display="none";
+  document.getElementById("saveBtn").style.display="none";
+
+  loadProfile();
+}
+loadProfile();
+
+</script>
+
+</body>
+</html>

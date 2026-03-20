@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URLGuard – Reports</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; height: 100vh; display: flex;
+      font-family: system-ui, Arial, sans-serif;
+      background: #020617; color: #e5e7eb;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #020617, #020617),
+                  radial-gradient(circle at top, rgba(59,130,246,.18), transparent 60%);
+      padding: 24px 16px;
+      border-right: 2px solid rgba(59,130,246,.35);
+      box-shadow: 6px 0 20px rgba(0,0,0,.6);
+    }
+    .brand { font-size: 22px; font-weight: 800; margin-bottom: 24px; }
+    .nav a {
+      display: block; padding: 10px 12px; margin: 6px 0;
+      color: #cbd5f5; text-decoration: none; border-radius: 10px;
+    }
+    .nav a:hover, .nav a.active {
+      background: linear-gradient(90deg, rgba(59,130,246,.2), rgba(34,197,94,.2));
+      color: #fff; box-shadow: inset 0 0 0 1px rgba(59,130,246,.35);
+    }
+    .nav a.logout { color: #fca5a5; margin-top: 20px; }
+
+    .main { flex: 1; padding: 28px 36px; overflow-y: auto; }
+    .header { font-size: 26px; font-weight: 800; margin-bottom: 16px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 4;
+      background: linear-gradient(180deg, rgba(2,6,23,.85), rgba(2,6,23,.95));
+      border: 1px solid #0f172a;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.45);
+    }
+
+    .big { font-size: 32px; font-weight: 900; }
+
+    .panel {
+      grid-column: span 12;
+      background: linear-gradient(180deg, rgba(2,6,23,.85), rgba(2,6,23,.95));
+      border: 1px solid #0f172a;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #0f172a; text-align: left; }
+    th { color: #c7d2fe; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">🛡️ URLGuard</div>
+    <nav class="nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="detect.html">Detect URL</a>
+      <a href="history.html">History</a>
+      <a href="analysis.html">Analysis</a>
+      <a class="active" href="reports.html">Reports</a>
+      <a href="notifications.html">Notifications</a>
+      <a href="about.html">About</a>
+      <a href="profile.html">Profile</a>
+      <a class="logout" href="login2.html">Logout</a>
+    </nav>
+  </aside>
+  
+  <main class="main">
+    <div class="header">Reports</div>
+      <div class="panel">
+        <h3>Recent Report Summary</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Total Scans</th>
+              <th>Phishing</th>
+              <th>Legitimate</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4">Report data will appear here</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+async function loadReports() {
+  const userId = localStorage.getItem("user_id");
+  if (!userId) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const res = await fetch(`http://127.0.0.1:8000/history/${userId}`);
+  const data = await res.json();
+
+  const grouped = {};
+
+  data.forEach(item => {
+    const date = item.created_at.split("T")[0];
+    if (!grouped[date]) grouped[date] = [];
+    grouped[date].push(item);
+  });
+
+  const tbody = document.querySelector("tbody");
+  tbody.innerHTML = "";
+
+  Object.keys(grouped).forEach(date => {
+    const items = grouped[date];
+    const total = items.length;
+    const phishing = items.filter(i => i.prediction === "PHISHING").length;
+    const legit = items.filter(i => i.prediction === "LEGIT").length;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${date}</td>
+        <td>${total}</td>
+        <td>${phishing}</td>
+        <td>${legit}</td>
+        <td>
+          <button onclick="downloadReport('${date}')">
+            Download PDF
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function downloadReport(date) {
+  const userId = localStorage.getItem("user_id");
+  window.open(
+    `http://127.0.0.1:8000/report/${userId}/${date}`,
+    "_blank"
+  );
+}
+
+loadReports();
+</script>
+</body>
+</html>

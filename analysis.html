@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URLGuard – Analysis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; height: 100vh; display: flex;
+      font-family: system-ui, Arial, sans-serif;
+      background: #020617; color: #e5e7eb;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #020617, #020617),
+                  radial-gradient(circle at top, rgba(59,130,246,.18), transparent 60%);
+      padding: 24px 16px;
+      border-right: 2px solid rgba(59,130,246,.35);
+      box-shadow: 6px 0 20px rgba(0,0,0,.6);
+    }
+    .brand { font-size: 22px; font-weight: 800; margin-bottom: 24px; }
+    .nav a {
+      display: block; padding: 10px 12px; margin: 6px 0;
+      color: #cbd5f5; text-decoration: none; border-radius: 10px;
+    }
+    .nav a:hover, .nav a.active {
+      background: linear-gradient(90deg, rgba(59,130,246,.2), rgba(34,197,94,.2));
+      color: #fff; box-shadow: inset 0 0 0 1px rgba(59,130,246,.35);
+    }
+    .nav a.logout { color: #fca5a5; margin-top: 20px; }
+
+    .main { flex: 1; padding: 28px 36px; overflow-y: auto; }
+    .header { font-size: 26px; font-weight: 800; margin-bottom: 16px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 4;
+      background: linear-gradient(180deg, rgba(2,6,23,.85), rgba(2,6,23,.95));
+      border: 1px solid #0f172a;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.45);
+    }
+
+    .card h3 { margin: 0 0 8px; color: #c7d2fe; }
+    .big { font-size: 36px; font-weight: 900; }
+
+    .panel {
+      grid-column: span 6;
+      background: linear-gradient(180deg, rgba(2,6,23,.85), rgba(2,6,23,.95));
+      border: 1px solid #0f172a;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    ul { margin: 0; padding-left: 18px; color: #cbd5f5; }
+    li { margin: 6px 0; }
+
+    .placeholder {
+      height: 220px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top left, rgba(59,130,246,.25), transparent 60%);
+      border: 1px dashed rgba(99,102,241,.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .card, .panel { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">🛡️ URLGuard</div>
+    <nav class="nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="detect.html">Detect URL</a>
+      <a href="history.html">History</a>
+      <a class="active" href="analysis.html">Analysis</a>
+       <a href="reports.html">Reports</a>
+       <a href="notifications.html">Notifications</a>
+      <a href="about.html">About</a>
+      <a href="profile.html">Profile</a>
+      <a class="logout" href="login.html">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">Model Analysis</div>
+
+    <section class="grid">
+      <!-- KPI cards -->
+      <div class="card">
+        <h3>Model Accuracy</h3>
+        <div class="big">68.14%</div>
+        <div class="muted">On test dataset</div>
+      </div>
+      <div class="card">
+        <h3>Algorithm</h3>
+        <div class="big">Random Forest</div>
+        <div class="muted">Ensemble classifier</div>
+      </div>
+      <div class="card">
+        <h3>Features Used</h3>
+        <div class="big">7</div>
+        <div class="muted">URL-based features</div>
+      </div>
+
+      <!-- Confusion matrix -->
+      <div class="panel">
+  <h3>Confusion Matrix</h3>
+  <img 
+    src="http://127.0.0.1:8000/confusion-matrix" 
+    alt="Confusion Matrix"
+    style="
+      width:100%;
+      border-radius:12px;
+      border:1px solid #1e293b;
+      margin-top:10px;
+    "
+  />
+</div>
+
+
+      <!-- Feature list -->
+      <div class="panel">
+        <h3>Features Used by Model</h3>
+        <ul>
+          <li>URL length</li>
+          <li>Number of dots</li>
+          <li>Presence of @ symbol</li>
+          <li>Dash in domain</li>
+          <li>HTTPS usage</li>
+          <li>Suspicious keyword count</li>
+          <li>IP address in URL</li>
+        </ul>
+      </div>
+
+      <!-- Explanation -->
+      <div class="panel">
+        <h3>How Detection Works</h3>
+        <ul>
+          <li>The system extracts features from the input URL.</li>
+          <li>These features are given to a trained Random Forest model.</li>
+          <li>The model outputs a probability score for phishing.</li>
+          <li>Based on the score, the site is classified as Phishing or Legitimate.</li>
+          <li>This approach helps detect zero-hour phishing websites.</li>
+        </ul>
+      </div>
+
+      <!-- Dataset info -->
+      <div class="panel">
+        <h3>Dataset Information</h3>
+        <ul>
+          <li>Source: Public phishing & benign URL datasets</li>
+          <li>Classes: Phishing, Benign</li>
+          <li>Preprocessing: Feature extraction from raw URLs</li>
+          <li>Split: Training and Testing sets</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
